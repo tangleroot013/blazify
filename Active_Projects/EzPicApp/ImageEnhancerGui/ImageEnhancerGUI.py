@@ -1,10 +1,9 @@
-import os
-from typing import List, Tuple
-
-import tkinter as tk
-from tkinter import filedialog, messagebox, ttk
-from PIL import Image, ImageEnhance
 import concurrent.futures
+import os
+import tkinter as tk
+from tkinter import messagebox, ttk
+
+from PIL import Image, ImageEnhance
 from tqdm import tqdm
 
 
@@ -50,8 +49,8 @@ class ImageEnhancerGUI(ttk.Frame):
         # Layout the widgets
         self.dir_button.grid(row=0, column=1, padx=5, pady=5)
         self.dir_entry.grid(row=0, column=0, padx=5, pady=5)
-        self.resize_check.grid(row=1, column=0, padx=5, pady=5, sticky='W')
-        self.enhance_check.grid(row=2, column=0, padx=5, pady=5, sticky='W')
+        self.resize_check.grid(row=1, column=0, padx=5, pady=5, sticky="W")
+        self.enhance_check.grid(row=2, column=0, padx=5, pady=5, sticky="W")
         proc_button.grid(row=3, column=0, columnspan=2, padx=5, pady=5)
 
         # Set the window title
@@ -66,8 +65,8 @@ class ImageEnhancerGUI(ttk.Frame):
 
     def create_progress_bar_ui(self) -> None:
         """Setup the progress bar UI components."""
-        self.progress_bar = ttk.Progressbar(self, mode='indeterminate')
-        self.progress_bar.grid(row=4, column=0, columnspan=2, padx=5, pady=5, sticky='we')
+        self.progress_bar = ttk.Progressbar(self, mode="indeterminate")
+        self.progress_bar.grid(row=4, column=0, columnspan=2, padx=5, pady=5, sticky="we")
 
     def is_valid_folder(self, directory: str) -> bool:
         """Check if directory selected and exit if empty."""
@@ -106,7 +105,7 @@ class ImageEnhancerGUI(ttk.Frame):
                 img.save(f"{file_path}_processed")
             # If successful return 1
             return 1
-        except Exception as e:
+        except Exception:
             # If unsuccessful return 0
             return 0
 

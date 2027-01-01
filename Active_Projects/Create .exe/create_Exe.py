@@ -1,33 +1,42 @@
-import PySimpleGUI as sg
-import os
-import sys
-import subprocess
 import logging
-from typing import Tuple
+import os
+import subprocess
+import sys
 from collections import namedtuple
 
-CreateExeResult = namedtuple('CreateExeResult', ['success', 'message'])
+import PySimpleGUI as sg
+
+CreateExeResult = namedtuple("CreateExeResult", ["success", "message"])
+
 
 class Application:
     """A PySimpleGUI application for creating a Windows executable file from a Python script file."""
 
     def __init__(self):
-        sg.theme('SystemDefaultForReal')
+        sg.theme("SystemDefaultForReal")
 
         self.layout = [
-            [sg.Text('Select Python Script:', pad=(10, 10)), sg.Input(key='script_path'), sg.FileBrowse()],
-            [sg.Text('Select Output Directory:', pad=(10, 10)), sg.Input(key='output_dir'), sg.FolderBrowse()],
-            [sg.Button('Create Executable', disabled=True, size=(20, 2), pad=(10, 10))],
-            [sg.Output(size=(80, 20), key='-OUTPUT-', pad=(10, 10))],
-            [sg.Button('Exit', size=(20, 2), pad=(10, 10))]
+            [
+                sg.Text("Select Python Script:", pad=(10, 10)),
+                sg.Input(key="script_path"),
+                sg.FileBrowse(),
+            ],
+            [
+                sg.Text("Select Output Directory:", pad=(10, 10)),
+                sg.Input(key="output_dir"),
+                sg.FolderBrowse(),
+            ],
+            [sg.Button("Create Executable", disabled=True, size=(20, 2), pad=(10, 10))],
+            [sg.Output(size=(80, 20), key="-OUTPUT-", pad=(10, 10))],
+            [sg.Button("Exit", size=(20, 2), pad=(10, 10))],
         ]
 
-        self.window = sg.Window('PyInstaller GUI', self.layout, resizable=True)
+        self.window = sg.Window("PyInstaller GUI", self.layout, resizable=True)
         self.logger = logging.getLogger(__name__)
         self.logger.setLevel(logging.DEBUG)
         self.handler = logging.StreamHandler(sys.stdout)
         self.handler.setLevel(logging.DEBUG)
-        self.formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+        self.formatter = logging.Formatter("%(asctime)s - %(name)s - %(levelname)s - %(message)s")
         self.handler.setFormatter(self.formatter)
         self.logger.addHandler(self.handler)
 
@@ -46,11 +55,11 @@ class Application:
             if not os.path.isfile(source_file_path):
                 raise FileNotFoundError(f"The file does not exist: {source_file_path}")
 
-            if not source_file_path.endswith('.py'):
-                raise ValueError('The file must have a .py extension.')
+            if not source_file_path.endswith(".py"):
+                raise ValueError("The file must have a .py extension.")
 
             # Run pyinstaller to create an executable
-            subprocess.check_call(['pyinstaller', '--onefile', source_file_path])
+            subprocess.check_call(["pyinstaller", "--onefile", source_file_path])
 
             # Verify that the executable file was created successfully
             if not os.path.isfile(destination_file_path):
@@ -79,11 +88,11 @@ class Application:
     def run(self):
         while True:
             event, values = self.window.read()
-            if event in (sg.WIN_CLOSED, 'Exit'):
+            if event in (sg.WIN_CLOSED, "Exit"):
                 break
-            elif event == 'Create Executable':
-                script_path = values['script_path']
-                output_dir = values['output_dir']
+            elif event == "Create Executable":
+                script_path = values["script_path"]
+                output_dir = values["output_dir"]
 
                 if not script_path or not output_dir:
                     message = "Please select a Python script file and an output directory."
@@ -91,29 +100,30 @@ class Application:
                     self.logger.error(message)
                     continue
 
-                exe_path = os.path.join(output_dir, 'my_script.exe')
+                exe_path = os.path.join(output_dir, "my_script.exe")
 
                 if os.path.isfile(exe_path):
                     confirm_message = f"A file named 'my_script.exe' already exists in {output_dir}. Overwrite it?"
-                    result = sg.popup_yes_no(confirm_message, title='Confirm Overwrite')
-                    if result == 'No':
+                    result = sg.popup_yes_no(confirm_message, title="Confirm Overwrite")
+                    if result == "No":
                         continue
 
-                self.window['Create Executable'].update(disabled=True)
+                self.window["Create Executable"].update(disabled=True)
                 result = self._create_exe(script_path, exe_path)
                 if result.success:
-                    sg.popup_ok(result.message, title='Success')
+                    sg.popup_ok(result.message, title="Success")
                 else:
-                    sg.popup_error(result.message, title='Error')
-                    self.window['-OUTPUT-'].update(result.message)
-                self.window['Create Executable'].update(disabled=False)
+                    sg.popup_error(result.message, title="Error")
+                    self.window["-OUTPUT-"].update(result.message)
+                self.window["Create Executable"].update(disabled=False)
 
-            elif 'output_dir' in event or 'script_path' in event:
-                if values['output_dir'] and values['script_path']:
-                    self.window['Create Executable'].update(disabled=False)
+            elif "output_dir" in event or "script_path" in event:
+                if values["output_dir"] and values["script_path"]:
+                    self.window["Create Executable"].update(disabled=False)
 
         self.logger.info("Exiting the application.")
         self.window.close()
+
 
 if __name__ == "__main__":
     app = Application()

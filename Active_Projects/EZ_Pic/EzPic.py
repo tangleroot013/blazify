@@ -1,14 +1,15 @@
+import concurrent.futures
+import json
+import logging
+import os
 import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
-import json
-import os
-import logging
-from PIL import Image, ImageEnhance
-import concurrent.futures
-from tqdm import tqdm
 
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+from PIL import Image, ImageEnhance
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger()
+
 
 class EZPicApp(ttk.Frame):
     def __init__(self, master=None):
@@ -29,10 +30,10 @@ class EZPicApp(ttk.Frame):
         self.dir_entry.insert(0, "Select a folder")
 
         # Resize and enhance options
-        self.resize_var = tk.BooleanVar(value=self.config.get('resize', True))
+        self.resize_var = tk.BooleanVar(value=self.config.get("resize", True))
         self.resize_check = ttk.Checkbutton(self, text="Resize Photos", variable=self.resize_var)
 
-        self.enhance_var = tk.BooleanVar(value=self.config.get('enhance', False))
+        self.enhance_var = tk.BooleanVar(value=self.config.get("enhance", False))
         self.enhance_check = ttk.Checkbutton(self, text="Enhance Photos", variable=self.enhance_var)
 
         # Process button
@@ -53,13 +54,13 @@ class EZPicApp(ttk.Frame):
 
     def load_config(self):
         try:
-            with open('config.json', 'r') as f:
+            with open("config.json") as f:
                 return json.load(f)
         except:
             return {}
 
     def save_config(self):
-        with open('config.json', 'w') as f:
+        with open("config.json", "w") as f:
             json.dump(self.config, f)
 
     def select_folder(self):
@@ -73,12 +74,15 @@ class EZPicApp(ttk.Frame):
             messagebox.showerror("Error", "Please select a folder.")
             return
 
-        self.config['resize'] = self.resize_var.get()
-        self.config['enhance'] = self.enhance_var.get()
+        self.config["resize"] = self.resize_var.get()
+        self.config["enhance"] = self.enhance_var.get()
         self.save_config()
 
-        files = [os.path.join(self.directory, f) for f in os.listdir(self.directory) if
-                 os.path.isfile(os.path.join(self.directory, f)) and self.is_supported_image_file(f)]
+        files = [
+            os.path.join(self.directory, f)
+            for f in os.listdir(self.directory)
+            if os.path.isfile(os.path.join(self.directory, f)) and self.is_supported_image_file(f)
+        ]
 
         if not files:
             messagebox.showerror("Error", "No supported image files found in the selected folder.")
@@ -109,7 +113,7 @@ class EZPicApp(ttk.Frame):
         self.progress.stop()
 
     def is_supported_image_file(self, filename):
-        return filename.lower().endswith(('.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'))
+        return filename.lower().endswith((".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"))
 
     def _process_file(self, filename):
         try:

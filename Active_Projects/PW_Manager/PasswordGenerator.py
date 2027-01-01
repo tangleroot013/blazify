@@ -1,6 +1,7 @@
 # Import the modules
-import string
 import random
+import string
+
 import pyperclip
 
 # Define the password length
@@ -10,8 +11,7 @@ password_length = 16
 password_characters = string.ascii_letters + string.digits + string.punctuation
 
 # Generate the password
-password = "".join(random.choice(password_characters)
-                   for i in range(password_length))
+password = "".join(random.choice(password_characters) for i in range(password_length))
 
 # Print the password
 print(f"Your password is: {password}")

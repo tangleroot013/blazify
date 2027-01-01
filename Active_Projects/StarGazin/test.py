@@ -1,15 +1,16 @@
-from flask import Flask, render_template, request, redirect, url_for, flash
-import nexstar
-from starcatalogquery import StarCatalog
-from functools import lru_cache
 import threading
 import time
+from functools import lru_cache
+
+import nexstar
+from flask import Flask, flash, redirect, render_template, request, url_for
+from starcatalogquery import StarCatalog
 
 app = Flask(__name__)
-app.secret_key = 'your_secret_key'  # Replace with your secret key
+app.secret_key = "your_secret_key"  # Replace with your secret key
 
 # Replace with the actual COM port connected to your telescope
-TELESCOPE_PORT = 'COM_PORT'
+TELESCOPE_PORT = "COM_PORT"
 
 
 class TelescopeController:
@@ -32,8 +33,7 @@ class TelescopeController:
     def slew_to(self, ra_hours, dec_degrees):
         try:
             self.telescope.gotoPosition(ra_hours, dec_degrees)
-            flash(f"Slewing to RA: {ra_hours} hours, Dec: {
-                  dec_degrees} degrees.", "success")
+            flash(f"Slewing to RA: {ra_hours} hours, Dec: {dec_degrees} degrees.", "success")
         except Exception as e:
             flash(f"Error slewing telescope: {e}", "error")
 
@@ -47,7 +47,8 @@ class TelescopeController:
     def identify_stars(self, fov_width, fov_height, ra_center, dec_center):
         try:
             stars = self.star_catalog.spherical_cap_search(
-                ra_center, dec_center, fov_width, fov_height)
+                ra_center, dec_center, fov_width, fov_height
+            )
             return stars
         except Exception as e:
             flash(f"Error identifying stars: {e}", "error")
@@ -63,37 +64,35 @@ class TelescopeController:
 telescope_controller = TelescopeController(TELESCOPE_PORT)
 
 
-@app.route('/')
+@app.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html")
 
 
-@app.route('/connect', methods=['POST'])
+@app.route("/connect", methods=["POST"])
 def connect():
     telescope_controller.connect_telescope()
-    return redirect(url_for('index'))
+    return redirect(url_for("index"))
 
 
-@app.route('/slew', methods=['POST'])
+@app.route("/slew", methods=["POST"])
 def slew():
-    ra_hours = request.form.get('ra_hours', type=float)
-    dec_degrees = request.form.get('dec_degrees', type=float)
+    ra_hours = request.form.get("ra_hours", type=float)
+    dec_degrees = request.form.get("dec_degrees", type=float)
     telescope_controller.slew_to(ra_hours, dec_degrees)
-    return redirect(url_for('index'))
+    return redirect(url_for("index"))
 
 
-@app.route('/identify', methods=['POST'])
+@app.route("/identify", methods=["POST"])
 def identify():
-    fov_width = request.form.get('fov_width', type=float)
-    fov_height = request.form.get('fov_height', type=float)
-    ra_center = request.form.get('ra_center', type=float)
-    dec_center = request.form.get('dec_center', type=float)
-    stars = telescope_controller.identify_stars(
-        fov_width, fov_height, ra_center, dec_center)
-    return render_template('stars.html', stars=stars)
+    fov_width = request.form.get("fov_width", type=float)
+    fov_height = request.form.get("fov_height", type=float)
+    ra_center = request.form.get("ra_center", type=float)
+    dec_center = request.form.get("dec_center", type=float)
+    stars = telescope_controller.identify_stars(fov_width, fov_height, ra_center, dec_center)
+    return render_template("stars.html", stars=stars)
 
 
-if __name__ == '__main__':
-    threading.Thread(target=telescope_controller.update_time,
-                     daemon=True).start()
+if __name__ == "__main__":
+    threading.Thread(target=telescope_controller.update_time, daemon=True).start()
     app.run(debug=True)

@@ -1,5 +1,4 @@
 # Import the module
-import selenium
 from selenium import webdriver
 from selenium.webdriver.common.keys import Keys
 
@@ -40,12 +39,14 @@ submit_button.click()
 
 # Find the keywords input and enter the keywords
 keywords_input = driver.find_element_by_css_selector(
-    "input[placeholder='Search by title, skill, or company']")
+    "input[placeholder='Search by title, skill, or company']"
+)
 keywords_input.send_keys(keywords)
 
 # Find the location input and enter the location
 location_input = driver.find_element_by_css_selector(
-    "input[placeholder='City, state, or zip code']")
+    "input[placeholder='City, state, or zip code']"
+)
 location_input.clear()
 location_input.send_keys(location)
 
@@ -54,7 +55,8 @@ location_input.send_keys(Keys.RETURN)
 
 # Find the Easy Apply filter and click it
 easy_apply_filter = driver.find_element_by_css_selector(
-    "button[data-control-name='filter_easy_apply']")
+    "button[data-control-name='filter_easy_apply']"
+)
 easy_apply_filter.click()
 
 # Find the list of job cards
@@ -66,14 +68,16 @@ for job_card in job_cards:
     job_card.click()
     # Find the Easy Apply button
     easy_apply_button = driver.find_element_by_css_selector(
-        "button[data-control-name='jobdetails_topcard_inapply']")
+        "button[data-control-name='jobdetails_topcard_inapply']"
+    )
     # Check if the button is enabled
     if easy_apply_button.is_enabled():
         # Click on the button
         easy_apply_button.click()
         # Find the submit button
         submit_button = driver.find_element_by_css_selector(
-            "button[data-control-name='submit_unify']")
+            "button[data-control-name='submit_unify']"
+        )
         # Click on the button
         submit_button.click()
         # Print a confirmation message

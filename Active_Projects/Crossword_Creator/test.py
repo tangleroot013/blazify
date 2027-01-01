@@ -1,6 +1,7 @@
+from random import choice
+
 import requests
 from bs4 import BeautifulSoup
-from random import choice
 
 
 # Function to get web content
@@ -12,7 +13,7 @@ def get_web_content(url):
     :return: The web content as a text string.
     """
     response = requests.get(url)
-    soup = BeautifulSoup(response.text, 'html.parser')
+    soup = BeautifulSoup(response.text, "html.parser")
     return soup.text
 
 
@@ -35,7 +36,7 @@ def filter_words(words):
     :param words: The list of words to filter.
     :return: A filtered list of words.
     """
-    return [word.strip(',.!?;:\"\'[]{}()') for word in words if len(word) > 3]
+    return [word.strip(",.!?;:\"'[]{}()") for word in words if len(word) > 3]
 
 
 # Download and filter the web content
@@ -45,7 +46,7 @@ words = tokenize(web_content)
 words = filter_words(words)
 
 # Placeholder for the crossword puzzle
-crossword_puzzle = [[' ' for _ in range(10)] for _ in range(10)]
+crossword_puzzle = [[" " for _ in range(10)] for _ in range(10)]
 
 
 # Function to place a word in the grid
@@ -59,13 +60,13 @@ def place_word(word):
     if direction == 1:
         row = choice(range(10))
         col = max(0, min(10, 10 - len(word)))
-        if all(crossword_puzzle[row][col + i] == ' ' for i in range(len(word))):
+        if all(crossword_puzzle[row][col + i] == " " for i in range(len(word))):
             for i in range(len(word)):
                 crossword_puzzle[row][col + i] = word[i]
     else:
         col = choice(range(10))
         row = max(0, min(10, 10 - len(word)))
-        if all(crossword_puzzle[row + i][col] == ' ' for i in range(len(word))):
+        if all(crossword_puzzle[row + i][col] == " " for i in range(len(word))):
             for i in range(len(word)):
                 crossword_puzzle[row + i][col] = word[i]
 

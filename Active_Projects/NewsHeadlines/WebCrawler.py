@@ -1,13 +1,14 @@
 # Import the modules
+import re
+
 import requests
 from bs4 import BeautifulSoup
-import re
 
 # Define the URL of the website to crawl
 url = "https://www.python.org/"
 
 # Define the pattern to match the URLs
-pattern = re.compile("^https?://(www\.)?python.org")
+pattern = re.compile(r"^https?://(www\.)?python.org")
 
 # Define a set to store the visited URLs
 visited = set()

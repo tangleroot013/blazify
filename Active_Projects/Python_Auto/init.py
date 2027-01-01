@@ -1,7 +1,9 @@
-import requests
-import tkinter as tk
-from tkinter import messagebox, filedialog, Menu
 import json
+import tkinter as tk
+from tkinter import Menu, filedialog, messagebox
+
+import requests
+
 
 class Application(tk.Frame):
     def __init__(self, master=None):
@@ -39,35 +41,41 @@ class Application(tk.Frame):
         method_option = ["GET", "POST", "PUT", "DELETE", "PATCH"]
         method_select = tk.OptionMenu(self, self.method_var, *method_option)
 
-        self.url_entry = tk.Entry(self, textvariable=self.url_var, font=("Arial", 12), width=50, bd=3)
+        self.url_entry = tk.Entry(
+            self, textvariable=self.url_var, font=("Arial", 12), width=50, bd=3
+        )
 
         data_type_option = ["None", "JSON"]
-        data_type_select = tk.OptionMenu(self, self.data_type_var, *data_type_option, command=self.show_data_form)
+        data_type_select = tk.OptionMenu(
+            self, self.data_type_var, *data_type_option, command=self.show_data_form
+        )
 
         self.json_data_text = tk.Text(self, font=("Arial", 12), height=10, bd=3)
 
-        send_button = tk.Button(self, text="Send Request", font=("Arial", 12), command=self.send_request)
+        send_button = tk.Button(
+            self, text="Send Request", font=("Arial", 12), command=self.send_request
+        )
 
         # Set the grid layout
-        method_label.grid(row=0, column=0, sticky='W')
-        method_select.grid(row=0, column=1, pady=(5,10))
-        url_label.grid(row=1, column=0, sticky='W')
-        self.url_entry.grid(row=1, column=1, pady=(5,10))
-        data_type_label.grid(row=2, column=0, sticky='W')
-        data_type_select.grid(row=2, column=1, pady=(5,10))
-        data_label.grid(row=3, column=0, sticky='W')
-        self.json_data_text.grid(row=4, column=1, pady=(5,10))
+        method_label.grid(row=0, column=0, sticky="W")
+        method_select.grid(row=0, column=1, pady=(5, 10))
+        url_label.grid(row=1, column=0, sticky="W")
+        self.url_entry.grid(row=1, column=1, pady=(5, 10))
+        data_type_label.grid(row=2, column=0, sticky="W")
+        data_type_select.grid(row=2, column=1, pady=(5, 10))
+        data_label.grid(row=3, column=0, sticky="W")
+        self.json_data_text.grid(row=4, column=1, pady=(5, 10))
         send_button.grid(row=5, column=1)
 
     # Function for showing data form
     def show_data_form(self, event):
-        
+
         data_type = self.data_type_var.get()
 
         if data_type == "None":
             self.json_data_text.grid_remove()
         else:
-            self.json_data_text.grid(row=4, column=1, pady=(5,10))
+            self.json_data_text.grid(row=4, column=1, pady=(5, 10))
 
     # Function for sending HTTP request
     def send_request(self):
@@ -95,8 +103,8 @@ class Application(tk.Frame):
     def show_about(self):
 
         messagebox.showinfo(
-            "About HTTP Request Sender", 
-            "This is an application for sending HTTP requests.\n\nAuthors:\nHuang Xiaodong (1832546)\nZhang Yue (1732911)"
+            "About HTTP Request Sender",
+            "This is an application for sending HTTP requests.\n\nAuthors:\nHuang Xiaodong (1832546)\nZhang Yue (1732911)",
         )
 
     # Function for opening a file
@@ -105,13 +113,14 @@ class Application(tk.Frame):
         file_path = filedialog.askopenfilename()
 
         if file_path:
-            with open(file_path, "r") as file:
+            with open(file_path) as file:
                 content = file.read()
                 self.url_var.set(content)
 
     # Function for exiting the application
     def on_exit(self):
         self.master.destroy()
+
 
 if __name__ == "__main__":
     # Create tkinter app and run it

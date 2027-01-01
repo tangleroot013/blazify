@@ -1,6 +1,7 @@
 # Import the modules
-import cryptography.fernet as fernet
 import sqlite3
+
+import cryptography.fernet as fernet
 
 # Define the database file name
 db_file = "passwords.db"
@@ -21,8 +22,7 @@ conn = sqlite3.connect(db_file)
 cur = conn.cursor()
 
 # Create a table to store the passwords
-cur.execute(
-    "CREATE TABLE IF NOT EXISTS passwords (website TEXT, username TEXT, password TEXT)")
+cur.execute("CREATE TABLE IF NOT EXISTS passwords (website TEXT, username TEXT, password TEXT)")
 
 # Define a function to add a password to the database
 
@@ -35,12 +35,12 @@ def add_password():
     # Encrypt the password using the fernet object
     encrypted_password = fernet_obj.encrypt(password.encode())
     # Insert the data into the table
-    cur.execute("INSERT INTO passwords VALUES (?, ?, ?)",
-                (website, username, encrypted_password))
+    cur.execute("INSERT INTO passwords VALUES (?, ?, ?)", (website, username, encrypted_password))
     # Commit the changes
     conn.commit()
     # Print a confirmation message
     print("Password added successfully.")
+
 
 # Define a function to get a password from the database
 
@@ -49,8 +49,7 @@ def get_password():
     # Get the website from the user
     website = input("Enter the website: ")
     # Query the table for the username and password
-    cur.execute(
-        "SELECT username, password FROM passwords WHERE website = ?", (website,))
+    cur.execute("SELECT username, password FROM passwords WHERE website = ?", (website,))
     # Fetch the result
     result = cur.fetchone()
     # Check if the result is not empty
@@ -63,6 +62,7 @@ def get_password():
     else:
         # Print an error message
         print("No password found for this website.")
+
 
 # Define a function to show the menu and get the user choice
 
@@ -77,6 +77,7 @@ def show_menu():
     choice = input("Enter your choice: ")
     # Return the choice
     return choice
+
 
 # Define a main function to run the program
 

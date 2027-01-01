@@ -5,13 +5,15 @@ import os
 import random
 import string
 import tkinter as tk
-from tkinter import filedialog, messagebox
 from pathlib import Path
+from tkinter import filedialog, messagebox
 from typing import Optional
+
 from tqdm import tqdm
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 class FileOrganizerGUI:
     """
@@ -25,7 +27,7 @@ class FileOrganizerGUI:
 
         self.log = logging.getLogger("GUI")
         self.root = root
-        self.root.title('File Organizer')
+        self.root.title("File Organizer")
         self.directory_path: tk.StringVar = tk.StringVar()
         self.remove_metadata: tk.BooleanVar = tk.BooleanVar(value=False)
         self.random_rename: tk.BooleanVar = tk.BooleanVar(value=False)
@@ -40,18 +42,18 @@ class FileOrganizerGUI:
         frame.pack()
 
         # directory selection label and button
-        tk.Label(
-            frame, text="Select directory:", font=("Helvetica", 14)).grid(
-                row=0, column=0, pady=5, sticky="w")
+        tk.Label(frame, text="Select directory:", font=("Helvetica", 14)).grid(
+            row=0, column=0, pady=5, sticky="w"
+        )
         tk.Button(
             frame,
             text="Browse",
             command=self.select_directory,
             font=("Helvetica", 14),
         ).grid(row=0, column=1, pady=5, sticky="e")
-        tk.Label(
-            frame, textvariable=self.directory_path, font=("Helvetica", 12)
-        ).grid(row=0, column=2, padx=5)
+        tk.Label(frame, textvariable=self.directory_path, font=("Helvetica", 12)).grid(
+            row=0, column=2, padx=5
+        )
 
         # Checkbuttons - remove metadata, random rename, and organize folders
         checkbuttons_frame = tk.Frame(frame)
@@ -119,9 +121,7 @@ class FileOrganizerGUI:
 
         directory_path = Path(self.directory_path.get()).resolve()
         if not directory_path.exists() or not directory_path.is_dir():
-            messagebox.showerror(
-                "Error", "Please select a valid directory."
-            )
+            messagebox.showerror("Error", "Please select a valid directory.")
             return
 
         remove_metadata = self.remove_metadata.get()
@@ -143,6 +143,7 @@ class FileOrganizerGUI:
 
         self.root.mainloop()
 
+
 def generate_random_filename(length: int = 10) -> str:
     """
     Generate a randomly named file.
@@ -151,7 +152,8 @@ def generate_random_filename(length: int = 10) -> str:
     letters = string.ascii_lowercase
     return "".join(random.choice(letters) for _ in range(length))
 
-def hash_file_content(file_path: Path) -> Optional[str]:
+
+def hash_file_content(file_path: Path) -> str | None:
     """
     Generate a SHA-1 hash of the file's contents.
     """
@@ -166,16 +168,17 @@ def hash_file_content(file_path: Path) -> Optional[str]:
                     break
                 sha1.update(data)
         return sha1.hexdigest()
-    except IOError:
+    except OSError:
         logger.error(f"Could not read {file_path}")
         return None
+
 
 def organize_and_rename_files(
     directory_path: Path,
     remove_metadata: bool = False,
     random_rename: bool = False,
     organize_folders: bool = False,
-    new_folder: Path = None
+    new_folder: Path = None,
 ) -> None:
     """
     Organize and/or rename all text files in a directory and its subdirectories.
@@ -184,10 +187,15 @@ def organize_and_rename_files(
     if organize_folders:
         organize_files_by_extension(directory_path)
 
-    for file_path in tqdm(
-        directory_path.glob("**/*.*"), desc="Processing files", unit="file"
-    ):
-        if not file_path.is_file() or file_path.suffix.lower() not in {".txt", ".md", ".py", ".java", ".c", ".cpp"}:
+    for file_path in tqdm(directory_path.glob("**/*.*"), desc="Processing files", unit="file"):
+        if not file_path.is_file() or file_path.suffix.lower() not in {
+            ".txt",
+            ".md",
+            ".py",
+            ".java",
+            ".c",
+            ".cpp",
+        }:
             continue
 
         if remove_metadata:
@@ -206,9 +214,11 @@ def organize_and_rename_files(
         else:
             new_file_path = file_path.with_name(new_filename)
 
-        user_input = input(
-            f"{file_path.name} will be renamed to {new_filename}. Continue? (y/n): "
-        ).strip().lower()
+        user_input = (
+            input(f"{file_path.name} will be renamed to {new_filename}. Continue? (y/n): ")
+            .strip()
+            .lower()
+        )
 
         if user_input == "y":
             try:
@@ -219,13 +229,21 @@ def organize_and_rename_files(
         else:
             logger.info(f"Skipped renaming {file_path.name}.")
 
+
 def organize_files_by_extension(directory_path: Path) -> None:
     """
     Organize text files by extension into folders.
     """
 
     for file_path in directory_path.glob("*.*"):
-        if not file_path.is_file() or file_path.suffix.lower() not in {".txt", ".md", ".py", ".java", ".c", ".cpp"}:
+        if not file_path.is_file() or file_path.suffix.lower() not in {
+            ".txt",
+            ".md",
+            ".py",
+            ".java",
+            ".c",
+            ".cpp",
+        }:
             continue
 
         extension_folder = directory_path / file_path.suffix.lstrip(".")
@@ -238,6 +256,7 @@ def organize_files_by_extension(directory_path: Path) -> None:
             logger.info(f"Moved {file_path.name} to {extension_folder}")
         except OSError:
             logger.error(f"Could not rename/move {file_path.name}.")
+
 
 def main() -> None:
     """
@@ -289,23 +308,17 @@ def main() -> None:
         directory_path, remove_metadata, random_rename, organize_folders, new_folder
     )
 
+
 if __name__ == "__main__":
     main()
 
-import argparse
-import hashlib
 import logging
-import os
-import random
-import string
 import tkinter as tk
-from tkinter import filedialog, messagebox
 from pathlib import Path
-from typing import Optional
-from tqdm import tqdm
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
+
 
 class FileOrganizerGUI:
     """
@@ -319,7 +332,7 @@ class FileOrganizerGUI:
 
         self.log = logging.getLogger("GUI")
         self.root = root
-        self.root.title('File Organizer')
+        self.root.title("File Organizer")
         self.directory_path: tk.StringVar = tk.StringVar()
         self.remove_metadata: tk.BooleanVar = tk.BooleanVar(value=False)
         self.random_rename: tk.BooleanVar = tk.BooleanVar(value=False)
@@ -334,18 +347,18 @@ class FileOrganizerGUI:
         frame.pack()
 
         # directory selection label and button
-        tk.Label(
-            frame, text="Select directory:", font=("Helvetica", 14)).grid(
-                row=0, column=0, pady=5, sticky="w")
+        tk.Label(frame, text="Select directory:", font=("Helvetica", 14)).grid(
+            row=0, column=0, pady=5, sticky="w"
+        )
         tk.Button(
             frame,
             text="Browse",
             command=self.select_directory,
             font=("Helvetica", 14),
         ).grid(row=0, column=1, pady=5, sticky="e")
-        tk.Label(
-            frame, textvariable=self.directory_path, font=("Helvetica", 12)
-        ).grid(row=0, column=2, padx=5)
+        tk.Label(frame, textvariable=self.directory_path, font=("Helvetica", 12)).grid(
+            row=0, column=2, padx=5
+        )
 
         # Checkbuttons - remove metadata, random rename, and organize folders
         checkbuttons_frame = tk.Frame(frame)
@@ -413,18 +426,14 @@ class FileOrganizerGUI:
 
         directory_path = Path(self.directory_path.get()).resolve()
         if not directory_path.exists() or not directory_path.is_dir():
-            messagebox.showerror(
-                "Error", "Please select a valid directory."
-            )
+            messagebox.showerror("Error", "Please select a valid directory.")
             return
 
         remove_metadata = self.remove_metadata.get()
         random_rename = self.random_rename.get()
         organize_folders = self.organize_folders.get()
 
-        organize_and_rename_files(
-            directory_path, remove_metadata, random_rename, organize_folders
-        )
+        organize_and_rename_files(directory_path, remove_metadata, random_rename, organize_folders)
 
     def run(self) -> None:
         """
@@ -432,6 +441,7 @@ class FileOrganizerGUI:
         """
 
         self.root.mainloop()
+
 
 def generate_random_filename(length: int = 10) -> str:
     """
@@ -441,7 +451,8 @@ def generate_random_filename(length: int = 10) -> str:
     letters = string.ascii_lowercase
     return "".join(random.choice(letters) for _ in range(length))
 
-def hash_file_content(file_path: Path) -> Optional[str]:
+
+def hash_file_content(file_path: Path) -> str | None:
     """
     Generate a SHA-1 hash of the file's contents.
     """
@@ -456,9 +467,10 @@ def hash_file_content(file_path: Path) -> Optional[str]:
                     break
                 sha1.update(data)
         return sha1.hexdigest()
-    except IOError:
+    except OSError:
         logger.error(f"Could not read {file_path}")
         return None
+
 
 def organize_and_rename_files(
     directory_path: Path,
@@ -473,10 +485,15 @@ def organize_and_rename_files(
     if organize_folders:
         organize_files_by_extension(directory_path)
 
-    for file_path in tqdm(
-        directory_path.glob("**/*.*"), desc="Processing files", unit="file"
-    ):
-        if not file_path.is_file() or file_path.suffix.lower() not in {".txt", ".md", ".py", ".java", ".c", ".cpp"}:
+    for file_path in tqdm(directory_path.glob("**/*.*"), desc="Processing files", unit="file"):
+        if not file_path.is_file() or file_path.suffix.lower() not in {
+            ".txt",
+            ".md",
+            ".py",
+            ".java",
+            ".c",
+            ".cpp",
+        }:
             continue
 
         if remove_metadata:
@@ -492,9 +509,11 @@ def organize_and_rename_files(
 
         new_file_path = file_path.with_name(new_filename)
 
-        user_input = input(
-            f"{file_path.name} will be renamed to {new_filename}. Continue? (y/n): "
-        ).strip().lower()
+        user_input = (
+            input(f"{file_path.name} will be renamed to {new_filename}. Continue? (y/n): ")
+            .strip()
+            .lower()
+        )
 
         if user_input == "y":
             try:
@@ -505,13 +524,21 @@ def organize_and_rename_files(
         else:
             logger.info(f"Skipped renaming {file_path.name}.")
 
+
 def organize_files_by_extension(directory_path: Path) -> None:
     """
     Organize text files by extension into folders.
     """
 
     for file_path in directory_path.glob("*.*"):
-        if not file_path.is_file() or file_path.suffix.lower() not in {".txt", ".md", ".py", ".java", ".c", ".cpp"}:
+        if not file_path.is_file() or file_path.suffix.lower() not in {
+            ".txt",
+            ".md",
+            ".py",
+            ".java",
+            ".c",
+            ".cpp",
+        }:
             continue
 
         extension_folder = directory_path / file_path.suffix.lstrip(".")
@@ -525,6 +552,7 @@ def organize_files_by_extension(directory_path: Path) -> None:
         except OSError:
             logger.error(f"Could not rename/move {file_path.name}.")
 
+
 def main() -> None:
     """
     Main function to run the Organize and Rename tool.
@@ -532,12 +560,15 @@ def main() -> None:
 
     root = tk.Tk()
     logger.info("Welcome to the File Organizer and Renamer Tool!")
-    logger.info("This tool helps you organize and rename text files in a directory and its subdirectories.")
+    logger.info(
+        "This tool helps you organize and rename text files in a directory and its subdirectories."
+    )
 
     gui = FileOrganizerGUI(root)
     gui.run()
 
     logger.info("Exiting the File Organizer and Renamer Tool. Goodbye!")
+
 
 def parse_args() -> argparse.Namespace:
     """
@@ -572,6 +603,7 @@ def parse_args() -> argparse.Namespace:
     )
     return parser.parse_args()
 
+
 if __name__ == "__main__":
     args = parse_args()
     directory_path = Path(args.directory_path).resolve()
@@ -583,6 +615,4 @@ if __name__ == "__main__":
     random_rename = args.random_rename
     organize_folders = args.organize_folders
 
-    organize_and_rename_files(
-        directory_path, remove_metadata, random_rename, organize_folders
-    )
+    organize_and_rename_files(directory_path, remove_metadata, random_rename, organize_folders)

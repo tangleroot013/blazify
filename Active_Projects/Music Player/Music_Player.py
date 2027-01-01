@@ -1,7 +1,8 @@
 # Import the modules
-import pygame
-import tkinter as tk
 import os
+import tkinter as tk
+
+import pygame
 
 # Initialize pygame mixer
 pygame.mixer.init()
@@ -26,8 +27,7 @@ frame = tk.Frame(root)
 frame.pack()
 
 # Create a label widget to display the song name
-song_label = tk.Label(
-    frame, text=music_files[current_index], font=("Arial", 16))
+song_label = tk.Label(frame, text=music_files[current_index], font=("Arial", 16))
 # Pack the label to the frame
 song_label.pack()
 
@@ -69,6 +69,7 @@ def play_song():
     # Update the song label with the music file name
     song_label.config(text=music_file)
 
+
 # Define a function to pause the song
 
 
@@ -76,12 +77,14 @@ def pause_song():
     # Pause the music file
     pygame.mixer.music.pause()
 
+
 # Define a function to stop the song
 
 
 def stop_song():
     # Stop the music file
     pygame.mixer.music.stop()
+
 
 # Define a function to play the next song
 
@@ -97,6 +100,7 @@ def next_song():
         current_index = 0
     # Play the song
     play_song()
+
 
 # Define a function to play the previous song
 

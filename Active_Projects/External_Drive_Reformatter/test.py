@@ -1,15 +1,27 @@
 import os
-import sys
 import subprocess
-import threading
+import sys
 import traceback
+
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from PyQt5.QtGui import QPalette, QColor, QPixmap, QMovie
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QPushButton, QFileDialog, QProgressBar, QComboBox, QMessageBox, QDialog, QGridLayout, QGroupBox, QLineEdit
+from PyQt5.QtGui import QColor, QPalette
+from PyQt5.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QDialog,
+    QFileDialog,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 
 class VideoOptimizationApp(QWidget):
-
     def __init__(self):
         super().__init__()
 
@@ -24,14 +36,13 @@ class VideoOptimizationApp(QWidget):
         self.setup_layout()
 
         # Set the window properties
-        self.setWindowTitle('Video Optimization App')
+        self.setWindowTitle("Video Optimization App")
         self.setFixedSize(600, 300)
         self.show()
 
     def setup_layout(self):
         # Set up the widgets
-        label1 = QLabel(
-            "1. Choose a directory containing video files to optimize:")
+        label1 = QLabel("1. Choose a directory containing video files to optimize:")
         self.directory_label = QLabel()
         self.directory_label.setFixedHeight(20)
         select_directory_button = QPushButton("Select Directory")
@@ -46,8 +57,7 @@ class VideoOptimizationApp(QWidget):
         self.format_combobox.addItem(".flv")
         self.format_combobox.addItem(".mkv")
         self.format_combobox.setCurrentIndex(0)
-        self.format_combobox.currentIndexChanged.connect(
-            self.update_output_format)
+        self.format_combobox.currentIndexChanged.connect(self.update_output_format)
 
         label3 = QLabel("3. Choose a prefix for the renamed files:")
         self.prefix_label = QLabel()
@@ -145,11 +155,10 @@ class VideoOptimizationApp(QWidget):
         self.optimize_button.setEnabled(False)
         self.progress_bar.setValue(0)
         self.optimize_thread = OptimizationThread(
-            self.directory_path, self.output_format, self.file_prefix, self.replace_spaces)
-        self.optimize_thread.optimize_complete.connect(
-            self.on_optimize_complete)
-        self.optimize_thread.optimize_progress.connect(
-            self.on_optimize_progress)
+            self.directory_path, self.output_format, self.file_prefix, self.replace_spaces
+        )
+        self.optimize_thread.optimize_complete.connect(self.on_optimize_complete)
+        self.optimize_thread.optimize_progress.connect(self.on_optimize_progress)
         self.optimize_thread.start()
 
     def on_optimize_complete(self, msg):
@@ -168,8 +177,7 @@ class VideoOptimizationApp(QWidget):
         if self.optimize_thread is not None:
             msg_box = QMessageBox(self)
             msg_box.setWindowTitle("Cancel Optimization?")
-            msg_box.setText(
-                "Optimization is in progress. Are you sure you want to cancel?")
+            msg_box.setText("Optimization is in progress. Are you sure you want to cancel?")
             msg_box.setIcon(QMessageBox.Warning)
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
@@ -182,7 +190,6 @@ class VideoOptimizationApp(QWidget):
 
 
 class AdvancedSettingsDialog(QDialog):
-
     def __init__(self, parent=None):
         super().__init__(parent)
 
@@ -190,7 +197,7 @@ class AdvancedSettingsDialog(QDialog):
         self.setup_layout()
 
         # Set the window properties
-        self.setWindowTitle('Advanced Settings')
+        self.setWindowTitle("Advanced Settings")
         self.setFixedSize(400, 200)
 
     def setup_layout(self):
@@ -256,7 +263,6 @@ class AdvancedSettingsDialog(QDialog):
 
 
 class OptimizationThread(QThread):
-
     optimize_complete = pyqtSignal(str)
     optimize_progress = pyqtSignal(int)
 
@@ -277,8 +283,11 @@ class OptimizationThread(QThread):
             self.optimize_progress.emit(0)
 
             # Get the list of video files in the directory
-            video_files = [f for f in os.listdir(self.directory_path) if f.endswith(
-                (".mp4", ".mov", ".avi", ".wmv", ".flv", ".mkv"))]
+            video_files = [
+                f
+                for f in os.listdir(self.directory_path)
+                if f.endswith((".mp4", ".mov", ".avi", ".wmv", ".flv", ".mkv"))
+            ]
             total_files = len(video_files)
 
             if total_files == 0:
@@ -298,9 +307,9 @@ class OptimizationThread(QThread):
                 old_path = os.path.join(self.directory_path, filename)
 
                 # Rename the file
-                new_filename = f"{self.file_prefix}{i+1}{self.output_format}"
+                new_filename = f"{self.file_prefix}{i + 1}{self.output_format}"
                 if self.replace_spaces:
-                    new_filename = new_filename.replace(' ', '_')
+                    new_filename = new_filename.replace(" ", "_")
                 new_path = os.path.join(self.directory_path, new_filename)
 
                 try:
@@ -309,8 +318,9 @@ class OptimizationThread(QThread):
                     raise Exception(f"Error renaming {filename}: {e}")
 
                 # Optimize the video
-                cmd = f"ffmpeg -i \"{new_path}\" -c:v libx264 -preset slower -crf {
-                    quality} -b:v {bitrate}k -c:a copy -r {framerate} \"{old_path}\""
+                cmd = f'ffmpeg -i "{new_path}" -c:v libx264 -preset slower -crf {quality} -b:v {
+                    bitrate
+                }k -c:a copy -r {framerate} "{old_path}"'
                 try:
                     subprocess.check_call(cmd, shell=True)
                     os.remove(new_path)
@@ -318,7 +328,7 @@ class OptimizationThread(QThread):
                     raise Exception(f"Error optimizing {filename}: {e}")
 
                 # Update the progress bar
-                self.optimize_progress.emit(int(round((i+1) * progress_step)))
+                self.optimize_progress.emit(int(round((i + 1) * progress_step)))
 
             self.optimize_complete.emit("Optimization complete!")
         except Exception as e:
@@ -330,9 +340,9 @@ class OptimizationThread(QThread):
         self.cancelled = True
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app = QApplication(sys.argv)
-    app.setStyle('Fusion')
+    app.setStyle("Fusion")
     palette = QPalette()
     palette.setColor(QPalette.Window, QColor(53, 53, 53))
     palette.setColor(QPalette.WindowText, Qt.white)

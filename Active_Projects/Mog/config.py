@@ -6,13 +6,12 @@ class Config:
 
     def __init__(self):
         """Initialize the configuration with environment variables."""
-        self.DB_CONNECTION_STRING = self.get_env_variable(
-            'DB_CONNECTION_STRING')
-        self.SMTP_SERVER = self.get_env_variable('SMTP_SERVER')
-        self.SMTP_PORT = int(self.get_env_variable('SMTP_PORT', '587'))
-        self.EMAIL_ADDRESS = self.get_env_variable('EMAIL_ADDRESS')
-        self.EMAIL_PASSWORD = self.get_env_variable('EMAIL_PASSWORD')
-        self.API_KEY = self.get_env_variable('API_KEY')
+        self.DB_CONNECTION_STRING = self.get_env_variable("DB_CONNECTION_STRING")
+        self.SMTP_SERVER = self.get_env_variable("SMTP_SERVER")
+        self.SMTP_PORT = int(self.get_env_variable("SMTP_PORT", "587"))
+        self.EMAIL_ADDRESS = self.get_env_variable("EMAIL_ADDRESS")
+        self.EMAIL_PASSWORD = self.get_env_variable("EMAIL_PASSWORD")
+        self.API_KEY = self.get_env_variable("API_KEY")
 
     @staticmethod
     def get_env_variable(name, default=None):
@@ -23,8 +22,7 @@ class Config:
             if default is not None:
                 return default
             else:
-                raise EnvironmentError(
-                    f"The required environment variable {name} is not set.")
+                raise OSError(f"The required environment variable {name} is not set.")
 
 
 # Create a config object that can be imported in other modules

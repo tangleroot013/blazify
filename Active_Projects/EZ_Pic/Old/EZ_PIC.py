@@ -1,13 +1,16 @@
+import concurrent.futures
+import os
 import tkinter as tk
 from tkinter import filedialog, ttk
-import os
-import concurrent.futures
+
 from PIL import Image, ImageEnhance
+
 
 class ImageEnhancementAlgorithm:
     """
     Base class for image enhancement algorithms.
     """
+
     def process(self, img: Image.Image, contrast: float, brightness: float) -> Image.Image:
         """
         Process the input image using the current settings.
@@ -27,6 +30,7 @@ class BrightnessEnhancementAlgorithm(ImageEnhancementAlgorithm):
     """
     Class for brightness enhancement algorithm.
     """
+
     def process(self, img: Image.Image, contrast: float, brightness: float) -> Image.Image:
         """
         Process the input image using the current settings.
@@ -48,6 +52,7 @@ class ContrastEnhancementAlgorithm(ImageEnhancementAlgorithm):
     """
     Class for contrast enhancement algorithm.
     """
+
     def process(self, img: Image.Image, contrast: float, brightness: float) -> Image.Image:
         """
         Process the input image using the current settings.
@@ -122,7 +127,9 @@ class ImageEnhancer(ttk.Frame):
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
             filenames = [
-                os.path.join(selected_directory, filename) for filename in os.listdir(selected_directory) if self.is_image_file(filename)
+                os.path.join(selected_directory, filename)
+                for filename in os.listdir(selected_directory)
+                if self.is_image_file(filename)
             ]
             results = list(executor.map(self.process_image_file, filenames))
 
@@ -180,7 +187,9 @@ class ImageEnhancer(ttk.Frame):
 
             # Process the image using the current settings
             enhancement = self.current_enhancement_algorithm
-            result_image = enhancement.process(img, self.contrast_slider.get(), self.brightness_slider.get())
+            result_image = enhancement.process(
+                img, self.contrast_slider.get(), self.brightness_slider.get()
+            )
 
             # Save the resulting image
             result_filename = os.path.splitext(filename)[0] + "_enhanced.jpg"
@@ -201,13 +210,27 @@ class ImageEnhancer(ttk.Frame):
         self.current_enhancement_algorithm = BrightnessEnhancementAlgorithm()
         self.algorithm_choice = tk.StringVar()
         algorithm_label = ttk.Label(self, text="Enhancement algorithm:")
-        algorithm_selector = ttk.OptionMenu(self, self.algorithm_choice, "Brightness", "Brightness", "Contrast", command=self.set_enhancement_algorithm)
+        algorithm_selector = ttk.OptionMenu(
+            self,
+            self.algorithm_choice,
+            "Brightness",
+            "Brightness",
+            "Contrast",
+            command=self.set_enhancement_algorithm,
+        )
 
         algorithm_label.grid(row=2, column=0, padx=5, pady=5, sticky="w")
         algorithm_selector.grid(row=2, column=1, padx=5, pady=5, sticky="ew")
 
         # Brightness slider
-        self.brightness_slider = ttk.Scale(self, from_=0.0, to=2.0, orient=tk.HORIZONTAL, length=150, command=self.process_all_images)
+        self.brightness_slider = ttk.Scale(
+            self,
+            from_=0.0,
+            to=2.0,
+            orient=tk.HORIZONTAL,
+            length=150,
+            command=self.process_all_images,
+        )
         self.brightness_slider.set(1.0)
         brightness_label = ttk.Label(self, text="Brightness:")
 
@@ -215,7 +238,14 @@ class ImageEnhancer(ttk.Frame):
         self.brightness_slider.grid(row=3, column=1, padx=5, pady=5, sticky="ew")
 
         # Contrast slider
-        self.contrast_slider = ttk.Scale(self, from_=0.0, to=2.0, orient=tk.HORIZONTAL, length=150, command=self.process_all_images)
+        self.contrast_slider = ttk.Scale(
+            self,
+            from_=0.0,
+            to=2.0,
+            orient=tk.HORIZONTAL,
+            length=150,
+            command=self.process_all_images,
+        )
         self.contrast_slider.set(1.0)
         contrast_label = ttk.Label(self, text="Contrast:")
 
@@ -246,7 +276,9 @@ class ImageEnhancer(ttk.Frame):
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
             filenames = [
-                os.path.join(self.selected_directory, filename) for filename in os.listdir(self.selected_directory) if self.is_image_file(filename)
+                os.path.join(self.selected_directory, filename)
+                for filename in os.listdir(self.selected_directory)
+                if self.is_image_file(filename)
             ]
             results = list(executor.map(self.process_image_file, filenames))
 

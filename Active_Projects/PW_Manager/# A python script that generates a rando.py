@@ -19,6 +19,7 @@ def ask_integer(prompt):
         except ValueError:
             print("Invalid input. Please enter an integer.")
 
+
 # Define a function that asks the user for a yes or no answer
 
 

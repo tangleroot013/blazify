@@ -48,7 +48,7 @@ from tqdm import tqdm
 
 ### 2. Configuring Logging
 ```python
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 ```
 
 - We configure logging to display informational messages and log them in a specific format.

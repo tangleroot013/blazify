@@ -8,12 +8,9 @@ length = int(input("Enter the length of your password: "))
 
 # Ask the user if they want to include digits, lowercase letters, uppercase letters, and punctuation
 digits = input("Do you want to include digits? (y/n): ").lower() == "y"
-lowercase = input(
-    "Do you want to include lowercase letters? (y/n): ").lower() == "y"
-uppercase = input(
-    "Do you want to include uppercase letters? (y/n): ").lower() == "y"
-punctuation = input(
-    "Do you want to include punctuation? (y/n): ").lower() == "y"
+lowercase = input("Do you want to include lowercase letters? (y/n): ").lower() == "y"
+uppercase = input("Do you want to include uppercase letters? (y/n): ").lower() == "y"
+punctuation = input("Do you want to include punctuation? (y/n): ").lower() == "y"
 
 # Create a list of possible characters based on user preferences
 characters = ""

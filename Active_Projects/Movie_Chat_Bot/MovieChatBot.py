@@ -1,7 +1,8 @@
 # Import the modules
-import wikipedia
-import imdb
 import random
+
+import imdb
+import wikipedia
 
 # Create an IMDb object
 ia = imdb.IMDb()
@@ -18,6 +19,7 @@ def get_summary(movie):
         summary = None
     # Return the summary
     return summary
+
 
 # Define a function to get the movie rating from IMDb
 
@@ -41,6 +43,7 @@ def get_rating(movie):
     # Return the rating
     return rating
 
+
 # Define a function to get the movie genre from IMDb
 
 
@@ -63,6 +66,7 @@ def get_genre(movie):
     # Return the genre
     return genre
 
+
 # Define a function to get a movie recommendation based on a genre
 
 
@@ -72,8 +76,7 @@ def get_recommendation(genre):
         # Get the top 250 movies from IMDb
         top_movies = ia.get_top250_movies()
         # Filter the movies by the genre
-        filtered_movies = [
-            movie for movie in top_movies if genre in movie["genre"]]
+        filtered_movies = [movie for movie in top_movies if genre in movie["genre"]]
         # Choose a random movie from the filtered movies
         recommendation = random.choice(filtered_movies)
     # If the genre is not found, return None
@@ -81,6 +84,7 @@ def get_recommendation(genre):
         recommendation = None
     # Return the recommendation
     return recommendation
+
 
 # Define a function to create a chatbot that can answer questions about movies
 
@@ -108,8 +112,7 @@ def chatbot():
                         print(f"Chatbot: The summary of {movie} is: {summary}")
                     else:
                         # Print an error message
-                        print(
-                            f"Chatbot: Sorry, I could not find the summary of {movie}.")
+                        print(f"Chatbot: Sorry, I could not find the summary of {movie}.")
                 # Check if the user input is about a movie rating
                 elif "rating" in user_input.lower():
                     # Get the movie name from the user input
@@ -119,12 +122,10 @@ def chatbot():
                     # Check if the rating is not None
                     if rating:
                         # Print the rating
-                        print(f"Chatbot: The rating of {
-                              movie} is: {rating}/10")
+                        print(f"Chatbot: The rating of {movie} is: {rating}/10")
                     else:
                         # Print an error message
-                        print(
-                            f"Chatbot: Sorry, I could not find the rating of {movie}.")
+                        print(f"Chatbot: Sorry, I could not find the rating of {movie}.")
                 # Check if the user input is about a movie genre
                 elif "genre" in user_input.lower():
                     # Get the movie name from the user input
@@ -134,12 +135,10 @@ def chatbot():
                     # Check if the genre is not None
                     if genre:
                         # Print the genre
-                        print(f"Chatbot: The genre of {
-                              movie} is: {', '.join(genre)}")
+                        print(f"Chatbot: The genre of {movie} is: {', '.join(genre)}")
                     else:
                         # Print an error message
-                        print(
-                            f"Chatbot: Sorry, I could not find the genre of {movie}.")
+                        print(f"Chatbot: Sorry, I could not find the genre of {movie}.")
                 # Check if the user input is about a movie recommendation
                 elif "recommendation" in user_input.lower():
                     # Get the genre name from the user input
@@ -149,15 +148,17 @@ def chatbot():
                     # Check if the recommendation is not None
                     if recommendation:
                         # Print the recommendation
-                        print(f"Chatbot: A movie recommendation for {
-                              genre} is: {recommendation}")
+                        print(f"Chatbot: A movie recommendation for {genre} is: {recommendation}")
                     else:
                         # Print an error message
                         print(
-                            f"Chatbot: Sorry, I could not find a movie recommendation for {genre}.")
+                            f"Chatbot: Sorry, I could not find a movie recommendation for {genre}."
+                        )
                 else:
                     # Invalid question
-                    print("Chatbot: Sorry, I don't know how to answer that question. Please ask me about movie summaries, ratings, genres, or recommendations.")
+                    print(
+                        "Chatbot: Sorry, I don't know how to answer that question. Please ask me about movie summaries, ratings, genres, or recommendations."
+                    )
             # Check if the user input is bye
             elif user_input.lower() == "bye":
                 # Exit the chatbot
@@ -166,7 +167,8 @@ def chatbot():
             else:
                 # Invalid input
                 print(
-                    "Chatbot: Sorry, I don't understand you. Please ask me a question about movies.")
+                    "Chatbot: Sorry, I don't understand you. Please ask me a question about movies."
+                )
         else:
             # Empty input
             print("Chatbot: Please say something.")

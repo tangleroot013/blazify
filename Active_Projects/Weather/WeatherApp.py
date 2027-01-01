@@ -1,6 +1,7 @@
 # Import the modules
-import requests
 import tkinter as tk
+
+import requests
 
 # Define the URL of the API to get the weather data
 url = "https://api.openweathermap.org/data/2.5/weather"
@@ -12,10 +13,7 @@ api_key = "your_api_key"
 units = "metric"
 
 # Define the parameters for the API request
-params = {
-    "appid": api_key,
-    "units": units
-}
+params = {"appid": api_key, "units": units}
 
 # Create a root window
 root = tk.Tk()
@@ -69,14 +67,16 @@ def get_weather():
             humidity = data["main"]["humidity"]
             description = data["weather"][0]["description"]
             # Format the weather information
-            weather_info = f"Temperature: {temp} °C\nFeels like: {
-                feels_like} °C\nHumidity: {humidity} %\nDescription: {description}"
+            weather_info = f"Temperature: {temp} °C\nFeels like: {feels_like} °C\nHumidity: {
+                humidity
+            } %\nDescription: {description}"
             # Update the weather label with the weather information
             weather_label.config(text=weather_info, fg="black")
         else:
             # Update the weather label with an error message
             weather_label.config(
-                text="Sorry, could not find the weather for this location.", fg="red")
+                text="Sorry, could not find the weather for this location.", fg="red"
+            )
     else:
         # Update the weather label with an error message
         weather_label.config(text="Please enter a location.", fg="red")

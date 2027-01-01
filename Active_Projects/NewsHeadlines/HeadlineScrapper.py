@@ -2,29 +2,27 @@
 
 # Import the required modules
 
-from tkinter import messagebox
-from tkinter import filedialog
-from tkinter import ttk
 import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+
 import requests
 from bs4 import BeautifulSoup
 
-url = 'https://www.nytimes.com'
+url = "https://www.nytimes.com"
 response = requests.get(url)
-soup = BeautifulSoup(response.text, 'html.parser')
+soup = BeautifulSoup(response.text, "html.parser")
 
 news_headlines = []
 
-for headline in soup.find_all('h2'):
+for headline in soup.find_all("h2"):
     news_headlines.append(headline.text)
 
-with open('headlines.txt', 'w') as file:
+with open("headlines.txt", "w") as file:
     for headline in news_headlines:
-        file.write(headline + '\n')
+        file.write(headline + "\n")
 
 # Define the constants for the news websites, file formats, and encodings
 NEWS_WEBSITES = {
-
     "CNN": ("https://www.cnn.com/", "h3", "cd__headline"),
     "BBC": ("https://www.bbc.com/news", "h3", "gs-c-promo-heading__title"),
     "NYT": ("https://www.nytimes.com/", "h2", "e1voiwgp0"),
@@ -46,23 +44,23 @@ NEWS_WEBSITES = {
     "VICE": ("https://www.vice.com/en", "h2", "vice-card-hed__link"),
     "The Economist": ("https://www.economist.com/", "h3", "headline-link"),
     "The New Yorker": ("https://www.newyorker.com/", "h4", "Link__link___3dWao"),
-    "National Geographic": ("https://www.nationalgeographic.com/", "h3", "ListTitle__title___2wZ1a"),
+    "National Geographic": (
+        "https://www.nationalgeographic.com/",
+        "h3",
+        "ListTitle__title___2wZ1a",
+    ),
     "BuzzFeed News": ("https://www.buzzfeednews.com/", "h2", "newsblock-story-card__title"),
-    "The Onion": ("https://www.theonion.com/", "h4", "sc-759qgu-0")
+    "The Onion": ("https://www.theonion.com/", "h4", "sc-759qgu-0"),
 }
 
 
-FILE_FORMATS = {
-    "Text": ".txt",
-    "CSV": ".csv",
-    "JSON": ".json"
-}
+FILE_FORMATS = {"Text": ".txt", "CSV": ".csv", "JSON": ".json"}
 
 ENCODINGS = {
     "UTF-8": "utf-8",
     "ASCII": "ascii",
     "ISO-8859-1": "iso-8859-1",
-    "Windows-1252": "cp1252"
+    "Windows-1252": "cp1252",
 }
 
 # Define a function that scrapes the headlines from a news website and saves them in a file
@@ -92,7 +90,10 @@ def scrape():
                     file_extension = FILE_FORMATS[file_format]
                     # Ask the user to choose the file name and location using a file dialog
                     file_name = filedialog.asksaveasfilename(
-                        title="Save as", defaultextension=file_extension, filetypes=[(file_format, file_extension)])
+                        title="Save as",
+                        defaultextension=file_extension,
+                        filetypes=[(file_format, file_extension)],
+                    )
                     # Check if the file name is not empty
                     if file_name:
                         # Get the choice of the encoding from the combobox widget
@@ -115,39 +116,44 @@ def scrape():
                                 elif file_format == "JSON":
                                     file.write(f'{{"headline": "{text}"}}\n')
                                 # Update the progress bar widget with the percentage of completion
-                                progress_bar["value"] = (
-                                    i + 1) / len(headlines) * 100
+                                progress_bar["value"] = (i + 1) / len(headlines) * 100
                                 # Update the window
                                 root.update()
                             # Close the file
                             file.close()
                             # Display a message box to show the success of the scraping process
-                            messagebox.showinfo("Success", f"Scraped {len(headlines)} headlines from {
-                                                url} and saved them in {file_name}")
+                            messagebox.showinfo(
+                                "Success",
+                                f"Scraped {len(headlines)} headlines from {url} and saved them in {
+                                    file_name
+                                }",
+                            )
                         else:
                             # Display a message box to show the error of the encoding choice
                             messagebox.showerror(
-                                "Error", "Invalid encoding choice. Please choose from the list.")
+                                "Error", "Invalid encoding choice. Please choose from the list."
+                            )
                     else:
                         # Display a message box to show the error of the file name
                         messagebox.showerror(
-                            "Error", "No file name or location chosen. Please try again.")
+                            "Error", "No file name or location chosen. Please try again."
+                        )
                 else:
                     # Display a message box to show the error of the file format choice
                     messagebox.showerror(
-                        "Error", "Invalid file format choice. Please choose from the list.")
+                        "Error", "Invalid file format choice. Please choose from the list."
+                    )
             # If there is a parsing error, display a message box to show the error
             except Exception as e:
                 messagebox.showerror(
-                    "Error", f"An error occurred while parsing the HTML content: {e}")
+                    "Error", f"An error occurred while parsing the HTML content: {e}"
+                )
         # If there is a request error, display a message box to show the error
         except Exception as e:
-            messagebox.showerror(
-                "Error", f"An error occurred while requesting the website: {e}")
+            messagebox.showerror("Error", f"An error occurred while requesting the website: {e}")
     else:
         # Display a message box to show the error of the website choice
-        messagebox.showerror(
-            "Error", "Invalid website choice. Please choose from the list.")
+        messagebox.showerror("Error", "Invalid website choice. Please choose from the list.")
 
 
 # Create a root window
@@ -156,42 +162,36 @@ root = tk.Tk()
 root.title("Headline Scraper")
 
 # Create a label widget to ask the user to choose a news website
-website_label = tk.Label(
-    root, text="Please choose a news website from the following list:")
+website_label = tk.Label(root, text="Please choose a news website from the following list:")
 # Place the label widget in the window using grid layout
 website_label.grid(row=0, column=0, padx=10, pady=10, sticky="w")
 
 # Create a combobox widget to display the list of news websites
-website_combobox = ttk.Combobox(root, values=list(
-    NEWS_WEBSITES.keys()), state="readonly")
+website_combobox = ttk.Combobox(root, values=list(NEWS_WEBSITES.keys()), state="readonly")
 # Set the default value of the combobox widget to the first item in the list
 website_combobox.current(0)
 # Place the combobox widget in the window using grid layout
 website_combobox.grid(row=1, column=0, padx=10, pady=10, sticky="w")
 
 # Create a label widget to ask the user to choose a file format
-format_label = tk.Label(
-    root, text="Please choose a file format to save the headlines:")
+format_label = tk.Label(root, text="Please choose a file format to save the headlines:")
 # Place the label widget in the window using grid layout
 format_label.grid(row=2, column=0, padx=10, pady=10, sticky="w")
 
 # Create a combobox widget to display the list of file formats
-format_combobox = ttk.Combobox(root, values=list(
-    FILE_FORMATS.keys()), state="readonly")
+format_combobox = ttk.Combobox(root, values=list(FILE_FORMATS.keys()), state="readonly")
 # Set the default value of the combobox widget to the first item in the list
 format_combobox.current(0)
 # Place the combobox widget in the window using grid layout
 format_combobox.grid(row=3, column=0, padx=10, pady=10, sticky="w")
 
 # Create a label widget to ask the user to choose an encoding
-encoding_label = tk.Label(
-    root, text="Please choose an encoding to save the headlines:")
+encoding_label = tk.Label(root, text="Please choose an encoding to save the headlines:")
 # Place the label widget in the window using grid layout
 encoding_label.grid(row=4, column=0, padx=10, pady=10, sticky="w")
 
 # Create a combobox widget to display the list of encodings
-encoding_combobox = ttk.Combobox(
-    root, values=list(ENCODINGS.keys()), state="readonly")
+encoding_combobox = ttk.Combobox(root, values=list(ENCODINGS.keys()), state="readonly")
 # Set the default value of the combobox widget to the first item in the list
 encoding_combobox.current(0)
 # Place the combobox widget in the window using grid layout
@@ -203,8 +203,7 @@ scrape_button = tk.Button(root, text="Scrape", command=scrape)
 scrape_button.grid(row=6, column=0, padx=10, pady=10, sticky="w")
 
 # Create a progress bar widget to show the progress of the scraping process
-progress_bar = ttk.Progressbar(
-    root, orient="horizontal", length=200, mode="determinate")
+progress_bar = ttk.Progressbar(root, orient="horizontal", length=200, mode="determinate")
 # Place the progress bar widget in the window using grid layout
 progress_bar.grid(row=7, column=0, padx=10, pady=10, sticky="w")
 

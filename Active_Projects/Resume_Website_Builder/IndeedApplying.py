@@ -11,7 +11,7 @@ params = {
     "l": "New York, NY",  # location
     "salary": "$15-$25 an hour",  # salary range
     "fromage": "last",  # date posted
-    "limit": 50  # number of results per page
+    "limit": 50,  # number of results per page
 }
 
 # Define the headers for the request
@@ -64,8 +64,7 @@ if response.status_code == 200:
                     print(f"Skipped {job_title} - {job_url}")
             else:
                 # Print an error message
-                print(f"Could not find the job description for {
-                      job_title} - {job_url}")
+                print(f"Could not find the job description for {job_title} - {job_url}")
         else:
             # Print an error message
             print(f"Could not get the job page for {job_title} - {job_url}")

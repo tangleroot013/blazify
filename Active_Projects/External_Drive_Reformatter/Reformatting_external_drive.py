@@ -1,14 +1,28 @@
 import os
-import sys
 import subprocess
+import sys
 import traceback
+
 from PyQt5.QtCore import Qt, QThread, pyqtSignal
-from PyQt5.QtGui import QPalette, QColor
-from PyQt5.QtWidgets import QApplication, QWidget, QLabel, QVBoxLayout, QHBoxLayout, QFileDialog, QProgressBar, QComboBox, QMessageBox, QDialog, QLineEdit, QPushButton, QFormLayout
+from PyQt5.QtGui import QColor, QPalette
+from PyQt5.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QDialog,
+    QFileDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QMessageBox,
+    QProgressBar,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 
 class VideoOptimizationApp(QWidget):
-
     def __init__(self):
         super().__init__()
 
@@ -24,14 +38,13 @@ class VideoOptimizationApp(QWidget):
         self.setup_layout()
 
         # Set the window properties
-        self.setWindowTitle('Video Optimization App')
+        self.setWindowTitle("Video Optimization App")
         self.setFixedSize(800, 400)
         self.show()
 
     def setup_layout(self):
         # Set up the widgets
-        label1 = QLabel(
-            "1. Choose a directory/directories containing video files to optimize:")
+        label1 = QLabel("1. Choose a directory/directories containing video files to optimize:")
         self.directory_label = QLabel()
         self.directory_label.setFixedHeight(20)
         select_directory_button = QPushButton("Select Directory")
@@ -46,8 +59,7 @@ class VideoOptimizationApp(QWidget):
         self.format_combobox.addItem(".flv")
         self.format_combobox.addItem(".mkv")
         self.format_combobox.setCurrentIndex(0)
-        self.format_combobox.currentIndexChanged.connect(
-            self.update_output_format)
+        self.format_combobox.currentIndexChanged.connect(self.update_output_format)
 
         label3 = QLabel("3. Choose a prefix for the renamed files:")
         self.prefix_label = QLabel()
@@ -151,8 +163,7 @@ class VideoOptimizationApp(QWidget):
         if len(self.directory_paths) == 1:
             self.directory_label.setText(self.directory_paths[0])
         else:
-            self.directory_label.setText(
-                f"{len(self.directory_paths)} directories selected")
+            self.directory_label.setText(f"{len(self.directory_paths)} directories selected")
 
     def start_optimization(self):
         """Start the optimization process in a new thread."""
@@ -163,19 +174,17 @@ class VideoOptimizationApp(QWidget):
 
         for directory_path in self.directory_paths:
             optimize_thread = OptimizationThread(
-                directory_path, self.output_format, self.file_prefix, self.replace_spaces)
-            optimize_thread.optimize_complete.connect(
-                self.on_optimize_complete)
-            optimize_thread.optimize_progress.connect(
-                self.on_optimize_progress)
+                directory_path, self.output_format, self.file_prefix, self.replace_spaces
+            )
+            optimize_thread.optimize_complete.connect(self.on_optimize_complete)
+            optimize_thread.optimize_progress.connect(self.on_optimize_progress)
             optimize_thread.start()
 
             self.optimize_threads.append(optimize_thread)
 
     def optimize_thread_exists(self):
         """Check if an optimization thread is already running."""
-        running_threads = [
-            thread for thread in self.optimize_threads if thread.isRunning()]
+        running_threads = [thread for thread in self.optimize_threads if thread.isRunning()]
         return len(running_threads) > 0
 
     def on_optimize_complete(self, msg):
@@ -195,11 +204,10 @@ class VideoOptimizationApp(QWidget):
 
     def closeEvent(self, event):
         """Handle window close event."""
-        if not self.preview_thread is None and self.preview_thread.isRunning():
+        if self.preview_thread is not None and self.preview_thread.isRunning():
             msg_box = QMessageBox(self)
             msg_box.setWindowTitle("Cancel Preview?")
-            msg_box.setText(
-                "Preview is in progress. Are you sure you want to cancel?")
+            msg_box.setText("Preview is in progress. Are you sure you want to cancel?")
             msg_box.setIcon(QMessageBox.Warning)
             msg_box.setStandardButtons(QMessageBox.Yes | QMessageBox.No)
             msg_box.setDefaultButton(QMessageBox.No)
@@ -212,7 +220,6 @@ class VideoOptimizationApp(QWidget):
 
 
 class AdvancedSettingsDialog(QDialog):
-
     def __init__(self, parent=None):
         super().__init__(parent)
 
@@ -220,7 +227,7 @@ class AdvancedSettingsDialog(QDialog):
         self.setup_layout()
 
         # Set the window properties
-        self.setWindowTitle('Advanced Settings')
+        self.setWindowTitle("Advanced Settings")
         self.setFixedSize(400, 200)
 
     def setup_layout(self):
@@ -277,7 +284,6 @@ class AdvancedSettingsDialog(QDialog):
 
 
 class OptimizationThread(QThread):
-
     optimize_complete = pyqtSignal(str)
     optimize_progress = pyqtSignal(int)
 
@@ -298,8 +304,11 @@ class OptimizationThread(QThread):
             self.optimize_progress.emit(0)
 
             # Get the list of video files in the directory
-            video_files = [f for f in os.listdir(self.directory_path) if f.endswith(
-                (".mp4", ".mov", ".avi", ".wmv", ".flv", ".mkv"))]
+            video_files = [
+                f
+                for f in os.listdir(self.directory_path)
+                if f.endswith((".mp4", ".mov", ".avi", ".wmv", ".flv", ".mkv"))
+            ]
             total_files = len(video_files)
 
             if total_files == 0:
@@ -319,9 +328,9 @@ class OptimizationThread(QThread):
                 old_path = os.path.join(self.directory_path, filename)
 
                 # Rename the file
-                new_filename = f"{self.file_prefix}{i+1}{self.output_format}"
+                new_filename = f"{self.file_prefix}{i + 1}{self.output_format}"
                 if self.replace_spaces:
-                    new_filename = new_filename.replace(' ', '_')
+                    new_filename = new_filename.replace(" ", "_")
                 new_path = os.path.join(self.directory_path, new_filename)
 
                 try:
@@ -330,8 +339,9 @@ class OptimizationThread(QThread):
                     raise Exception(f"Error renaming {filename}: {e}")
 
                 # Optimize the video
-                cmd = f"ffmpeg -i \"{new_path}\" -c:v libx264 -preset slower -crf {
-                    quality} -b:v {bitrate}k -c:a copy -r {framerate} \"{old_path}\""
+                cmd = f'ffmpeg -i "{new_path}" -c:v libx264 -preset slower -crf {quality} -b:v {
+                    bitrate
+                }k -c:a copy -r {framerate} "{old_path}"'
                 try:
                     subprocess.check_call(cmd, shell=True)
                     os.remove(new_path)
@@ -339,7 +349,7 @@ class OptimizationThread(QThread):
                     raise Exception(f"Error optimizing {filename}: {e}")
 
                 # Update the progress bar
-                self.optimize_progress.emit(int(round((i+1) * progress_step)))
+                self.optimize_progress.emit(int(round((i + 1) * progress_step)))
 
             self.optimize_complete.emit("Optimization complete!")
         except Exception as e:
@@ -352,7 +362,6 @@ class OptimizationThread(QThread):
 
 
 class PreviewThread(QThread):
-
     def __init__(self, directory_paths):
         super().__init__()
         self.directory_paths = directory_paths
@@ -365,13 +374,15 @@ class PreviewThread(QThread):
                 raise Exception("Please select a directory first.")
 
             for directory_path in self.directory_paths:
-                video_files = [f for f in os.listdir(directory_path) if f.endswith(
-                    (".mp4", ".mov", ".avi", ".wmv", ".flv", ".mkv"))]
+                video_files = [
+                    f
+                    for f in os.listdir(directory_path)
+                    if f.endswith((".mp4", ".mov", ".avi", ".wmv", ".flv", ".mkv"))
+                ]
                 total_files = len(video_files)
 
                 if total_files == 0:
-                    raise Exception(
-                        "No video files found in selected directory.")
+                    raise Exception("No video files found in selected directory.")
 
                 progress_step = 100 / total_files
                 for i, filename in enumerate(video_files):
@@ -382,20 +393,20 @@ class PreviewThread(QThread):
 
                     # Preview the video
                     try:
-                        subprocess.check_call(['xdg-open', path])  # Linux
+                        subprocess.check_call(["xdg-open", path])  # Linux
                     except FileNotFoundError:
                         try:
-                            subprocess.check_call(['open', path])  # macOS
+                            subprocess.check_call(["open", path])  # macOS
                         except FileNotFoundError:
-                            subprocess.check_call(
-                                ['explorer', path])  # Windows
+                            subprocess.check_call(["explorer", path])  # Windows
 
                     # Update the progress bar
-                    progress = int(round((i+1) * progress_step))
+                    progress = int(round((i + 1) * progress_step))
                     self.emit_progress_update(
-                        f"Previewing {filename} ({progress}% complete)...", progress)
+                        f"Previewing {filename} ({progress}% complete)...", progress
+                    )
 
-            self.emit_progress_complete(f"All videos previewed successfully!")
+            self.emit_progress_complete("All videos previewed successfully!")
 
         except Exception as e:
             traceback.print_exc()
@@ -415,9 +426,9 @@ class PreviewThread(QThread):
         self.progress_updated.emit(msg)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app = QApplication(sys.argv)
-    app.setStyle('Fusion')
+    app.setStyle("Fusion")
     palette = QPalette()
     palette.setColor(QPalette.Window, QColor(53, 53, 53))
     palette.setColor(QPalette.WindowText, Qt.white)

@@ -1,6 +1,7 @@
 # Import the modules
-from PIL import Image, ImageDraw, ImageFont
 import textwrap
+
+from PIL import Image, ImageDraw, ImageFont
 
 # Define the image file name
 image_file = "dog.jpg"

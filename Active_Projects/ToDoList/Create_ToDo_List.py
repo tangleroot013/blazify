@@ -1,6 +1,6 @@
 # Import the modules
-import tkinter as tk
 import pickle
+import tkinter as tk
 
 # Define the file name to store the data
 file_name = "todo_list.pkl"
@@ -19,6 +19,7 @@ def load_data():
     # Return the data
     return data
 
+
 # Define a function to save the data to the file
 
 
@@ -26,6 +27,7 @@ def save_data(data):
     # Open the file and write the data
     with open(file_name, "wb") as f:
         pickle.dump(data, f)
+
 
 # Define a function to add a task to the list
 
@@ -41,6 +43,7 @@ def add_task():
         entry.delete(0, tk.END)
         # Save the data
         save_data(listbox.get(0, tk.END))
+
 
 # Define a function to delete a task from the list
 
